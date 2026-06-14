@@ -1,4 +1,15 @@
+"use client";
+
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+
 export default function HeroBlob() {
+  const { scrollY } = useScroll();
+  // Map scroll position to a clockwise rotation. 3000px of scroll = one full turn.
+  // Start offset by 90° clockwise from the resting positions.
+  const rotateRaw = useTransform(scrollY, [0, 3000], [90, 450]);
+  // Smooth it out so it eases rather than tracking scroll 1:1.
+  const rotate = useSpring(rotateRaw, { stiffness: 80, damping: 20, mass: 0.4 });
+
   return (
     <div className="relative w-full h-full flex items-center justify-center">
       {/* Main torus/ring */}
@@ -23,23 +34,29 @@ export default function HeroBlob() {
         />
       </div>
 
-      {/* Floating sphere — coral */}
-      <div
-        className="absolute -top-6 -right-4 w-16 h-16 rounded-full"
-        style={{
-          background: "radial-gradient(circle at 35% 30%, #ff9472, #e85d75)",
-          boxShadow: "0 8px 32px rgba(232,93,117,0.4)",
-        }}
-      />
+      {/* Orbit layer — sized to the blue circle, rotates clockwise as you scroll */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none"
+        style={{ rotate }}
+      >
+        {/* Floating sphere — coral */}
+        <div
+          className="absolute -top-6 -right-4 w-16 h-16 rounded-full"
+          style={{
+            background: "radial-gradient(circle at 35% 30%, #ff9472, #e85d75)",
+            boxShadow: "0 8px 32px rgba(232,93,117,0.4)",
+          }}
+        />
 
-      {/* Floating sphere — purple */}
-      <div
-        className="absolute bottom-2 -left-8 w-12 h-12 rounded-full"
-        style={{
-          background: "radial-gradient(circle at 35% 30%, #a78bfa, #7c3aed)",
-          boxShadow: "0 8px 32px rgba(124,58,237,0.4)",
-        }}
-      />
+        {/* Floating sphere — purple */}
+        <div
+          className="absolute bottom-2 -left-8 w-12 h-12 rounded-full"
+          style={{
+            background: "radial-gradient(circle at 35% 30%, #a78bfa, #7c3aed)",
+            boxShadow: "0 8px 32px rgba(124,58,237,0.4)",
+          }}
+        />
+      </motion.div>
 
       {/* Small accent dot */}
       <div
